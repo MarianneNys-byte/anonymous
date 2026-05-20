@@ -1,0 +1,186 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resident Compliance Audit Quiz - EcoTech</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        body { background: #1a1a1a; color: #fff; font-family: 'Lato', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .quiz-box { background: #2d2d2d; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 40px; max-width: 700px; width: 100%; border-top: 5px solid #dc3545; transition: all 0.3s ease; }
+        .option-btn { border-left: 4px solid #dc3545; text-align: left; transition: all 0.2s ease; }
+        .option-btn:hover { background-color: #3d3d3d; color: #fff; border-left-color: #ffc107; }
+        .progress { height: 6px; background-color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-box">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="index.html" class="btn btn-sm btn-outline-secondary text-white"><i class="fa-solid fa-arrow-left"></i> Return Home</a>
+        <span class="fs-5 text-danger fw-bold">Hearts: <span id="life-counter">4</span> <i class="fa-solid fa-heart"></i></span>
+    </div>
+
+    <div class="progress mb-4">
+        <div id="quiz-progress" class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div>
+    </div>
+
+    <h3 class="mb-1 text-center"><i class="fa-solid fa-user-shield text-danger"></i> Compliance & Environment Audit</h3>
+    <p id="quiz-subtitle" class="text-muted text-center small mb-4">Reviewing hardware lifecycle and security regulations.</p>
+    <hr class="border-secondary">
+
+    <div id="quiz-main-body">
+        <div class="card bg-dark text-light p-4 border-secondary mb-4">
+            <h6 id="question-number" class="text-danger uppercase fw-bold small mb-2">QUESTION 1 OF 43</h6>
+            <h5 id="question-text" class="fs-6 lh-base">Loading question...</h5>
+        </div>
+
+        <div id="options-container" class="d-grid gap-2">
+            </div>
+    </div>
+</div>
+
+<script>
+    // All 43 questions parsed directly from your source data
+    const quizQuestions = [
+        // Environmental Section (1-20)
+        { q: "Which statement accurately describes the raw materials used in the manufacturing of digital devices?", a: ["Materials like arsenic are used because they are non-toxic and abundant.", "Most materials, such as copper and palladium, are non-renewable.", "Digital devices primarily consist of renewable organic compounds."], correct: "B" },
+        { q: "What is a significant environmental byproduct of the manufacturing process for digital technology?", a: ["Increased biodiversity in mining areas.", "Reduction in global CO2 levels.", "Polluted waste water."], correct: "C" },
+        { q: "According to the source, approximately what percentage of the 50 million tons of e-waste produced annually is actually recycled?", a: ["20%", "80%", "50%"], correct: "A" },
+        { q: "Which toxic substances are specifically mentioned as risks when e-waste is dumped in landfill sites?", a: ["Nitrogen, oxygen, and carbon.", "Lead, mercury, and cobalt.", "Palladium and gold."], correct: "B" },
+        { q: "What is the primary goal of the Waste Electrical and Electronic Equipment (WEEE) regulations?", a: ["To set targets for the collection, recycling, and recovery of computing technology.", "To increase the price of new digital devices to discourage buying.", "To mandate that all digital devices use solar power."], correct: "A" },
+        { q: "Which of the following is a benefit of responsible recycling mentioned in the text?", a: ["It ensures that plastic cases never decompose.", "It increases the need for new mining operations.", "It enables the recovery of valuable metals."], correct: "C" },
+        { q: "How do data centers contribute significantly to energy consumption?", a: ["By requiring high-brightness screens to be left on at all times.", "By using approximately 200 Terawatt hours (TWh) of electricity annually.", "By using renewable energy exclusively for all operations."], correct: "B" },
+        { q: "Which 'smarter technology' helps protect the environment by optimizing travel efficiency?", a: ["Embedded batteries.", "Route planners.", "Intelligent light sensors."], correct: "B" },
+        { q: "In the total energy lifecycle of digital devices, which stage accounts for approximately 70% of energy use?", a: ["Powering the devices during daily use.", "Storing data in data centers.", "Manufacture and disposal."], correct: "C" },
+        { q: "Why do many users choose to upgrade their mobile phones roughly every three years?", a: ["Because the old devices stop working entirely.", "The desire to own the latest high-tech model.", "Because software updates are guaranteed for the life of the device."], correct: "B" },
+        { q: "Which tactic do manufacturers use that makes it difficult for users to keep devices for longer?", a: ["Using embedded batteries that are difficult to replace.", "Providing long-term security patches.", "Lowering the price of spare parts."], correct: "A" },
+        { q: "What is a characteristic of 'Responsible Ownership' as defined in the source material?", a: ["Increasing internet usage to support data centers.", "Replacing a device as soon as a new version is released.", "Buying a pre-owned device rather than a new one."], correct: "C" },
+        { q: "Which of these is a recommended way to reduce the energy consumption of a device during use?", a: ["Switch off Bluetooth, Wi-Fi, and GPS when not in use.", "Increase screen brightness to the maximum setting.", "Keep all dormant applications running in the background."], correct: "A" },
+        { q: "Where should energy-hungry data centers be located to reduce their environmental impact?", a: ["In the center of major cities for better signal.", "Near landfill sites to help with e-waste.", "In locations where they can use renewable energy."], correct: "C" },
+        { q: "How can intelligent traffic control systems positively impact the environment?", a: ["By increasing the amount of time cars spend idling.", "By encouraging people to drive longer distances.", "By keeping traffic moving and reducing fuel consumption."], correct: "C" },
+        { q: "In what way does digital technology assist in environmental monitoring?", a: ["By increasing the amount of paper waste in forests.", "By automating the poaching of endangered animals.", "By ensuring regulations are followed and preventing illegal activities."], correct: "C" },
+        { q: "What is the environmental benefit of working from home using the internet?", a: ["It reduces greenhouse gas emissions because there is less traffic.", "It eliminates the need for any digital devices.", "It increases the number of data centers needed."], correct: "A" },
+        { q: "Why is 'illegal tipping' of e-waste particularly dangerous in developing countries?", a: ["It creates too many jobs for local workers.", "It leads to an over-recovery of precious metals.", "Toxic substances can get into the land and water, affecting those trying to salvage items."], correct: "C" },
+        { q: "When buying a new device, what should a responsible owner look for to minimize environmental impact?", a: ["A device with a high energy-efficiency rating.", "The device with the largest possible screen.", "A device that cannot be opened or repaired."], correct: "A" },
+        { q: "What happens to plastic cases from digital devices if they are NOT recycled?", a: ["They decompose into harmless soil nutrients.", "They occupy landfill space for hundreds of years.", "They immediately evaporate into the atmosphere."], correct: "B" },
+
+        // Tech Security, Policy & Legal Section (21-43)
+        { q: "Which of the following describes unauthorized access with intent to impair computer operation?", a: ["Unauthorised access with intent to impair computer operation.", "Unauthorised access to computer material.", "Unauthorised access with intent to commit further offences."], correct: "A" },
+        { q: "According to the Privacy and Electronic Communications Regulations 2003, what is required if a website uses cookies?", a: ["The website must display a message and obtain user consent.", "The website must automatically block all third-party cookies.", "The website must register every cookie with the Information Commissioner."], correct: "A" },
+        { q: "How is 'Machine Learning' distinguished from 'Artificial Intelligence' in the provided text?", a: ["Machine Learning only refers to robots that interact with the physical world.", "Machine Learning is the broad term for computer systems that mimic human intelligence.", "Machine Learning is a subset of AI that learns from patterns in data without specific rules."], correct: "C" },
+        { q: "What is a characteristic of 'Narrow AI'?", a: ["It is designed to perform a single task or a limited range of tasks.", "It is capable of making independent ethical decisions.", "It can transfer knowledge from one type of task to another."], correct: "A" },
+        { q: "Which of the following is identified as a reason why 'algorithmic bias' might occur?", a: ["The use of open-source software to build the AI.", "The computer hardware is not powerful enough to process the data.", "The dataset used to train the system is itself biased."], correct: "C" },
+        { q: "Why is accountability difficult to determine when an AI system goes wrong?", a: ["The 'black-box' nature of the systems makes it hard to pinpoint the fault.", "AI systems never make errors; they only reflect the user's intent.", "AI systems are legally considered 'people' and are their own masters."], correct: "A" },
+        { q: "How long does copyright protection typically last for a work?", a: ["10 years after the work is first registered.", "20 years from the date the work was created.", "70 years after the death of the copyright holder."], correct: "C" },
+        { q: "What must an applicant demonstrate to be granted a patent for an invention?", a: ["That they have already sold the product to customers.", "That the invention is different from anything else that exists.", "That they are the sole user of the invention for 70 years."], correct: "B" },
+        { q: "Which type of license allows a work to be used, distributed, and copied for non-commercial purposes, provided credit is given?", a: ["Proprietary licence", "Public domain", "Attribution-non-commercial licence"], correct: "C" },
+        { q: "What does the registered symbol (®) denote in the context of intellectual property?", a: ["A trademark that has not yet been registered.", "A trademark that has been officially registered.", "An idea that is protected by copyright law."], correct: "B" },
+        { q: "Which of the following is a key feature of 'Proprietary software'?", a: ["Support is provided solely by a community of enthusiasts.", "Users have access to the source code to modify it.", "It is owned by an individual or company and is protected by copyright."], correct: "C" },
+        { q: "Which drawback is specifically associated with open-source software?", a: ["It is usually very expensive per-user.", "It may not be free of bugs or fully tested.", "Users are not allowed to install it on multiple machines."], correct: "B" },
+        { q: "What is an advantage of 'Proprietary software' regarding post-release issues?", a: ["Users can fix the source code themselves if they find a bug.", "A dedicated team will develop a patch speedily to solve problems.", "The community will develop a patch to fix errors."], correct: "B" },
+        { q: "What is the primary function of a firewall in a networked environment?", a: ["To automatically back up files to a cloud-based server.", "To scan individual files for known malware signatures.", "To act as a barrier that monitors and controls incoming and outgoing traffic based on rules."], correct: "C" },
+        { q: "How does traditional anti-malware software identify potential threats?", a: ["By creating a backup of the system state before a file is opened.", "By preventing users from accessing social media sites during work hours.", "By comparing file contents against a library of known malware signatures."], correct: "C" },
+        { q: "Which method of anti-malware analysis involves comparing the source code of a suspicious file to known malware code?", a: ["Static heuristic analysis", "Symmetric encryption", "Full backup analysis"], correct: "A" },
+        { q: "In the context of anti-malware, what is the purpose of a 'sandbox' or virtual machine?", a: ["To generate public and private keys for asymmetric encryption.", "To act as a physical barrier against natural disasters like floods or fires.", "To test the actions of a suspicious file in an isolated environment to identify malicious behavior."], correct: "C" },
+        { q: "What is the primary goal of encrypting data?", a: ["To protect the confidentiality of the data by making it unreadable to unauthorized users.", "To prevent the data from being accidentally deleted by employees.", "To increase the speed at which data is transmitted across a network."], correct: "A" },
+        { q: "In symmetric encryption, how are keys managed?", a: ["The key is automatically changed every time a backup procedure is initiated.", "A public key is used to encrypt data, and a private key is used to decrypt it.", "The same key is used by both the sender and the recipient for encryption and decryption."], correct: "C" },
+        { q: "Why is asymmetric encryption generally considered more secure than symmetric encryption for data transmission?", a: ["Because it prevents data from being intercepted by firewalls.", "Because it automatically detects if a file contains malware during the decryption process.", "Because the private key never needs to be shared or transmitted, reducing the risk of it being intercepted."], correct: "C" },
+        { q: "What is the difference between a backup and a recovery procedure?", a: ["Backing up involves making a copy of data, while recovery is the process of restoring that data from the copy.", "Backing up prevents data loss, while recovery prevents technical failures.", "Backing up is done by employees, while recovery is done by the Acceptable Use Policy."], correct: "A" },
+        { q: "Which backup approach involves copying every file on the system, regardless of whether it has changed?", a: ["Dynamic analysis backup", "Full backup", "RAID replication"], correct: "B" },
+        { q: "What is the main advantage of an incremental backup compared to a full backup?", a: ["It is more secure because it uses asymmetric encryption by default.", "It eliminates the need for a recovery plan because the data is always up to date.", "It takes less time and storage space because only changed files are copied."], correct: "C" },
+        { q: "How does RAID contribute to the protection of a digital system?", a: ["It replicates hard disk contents to a second disk so that the system remains operational if one disk fails.", "It uses heuristic analysis to stop malware from spreading between networked devices.", "It creates an encrypted tunnel between the internal network and the internet."], correct: "A" },
+        { q: "What is the primary purpose of an Acceptable Use Policy (AUP)? a: ", a: ["To scramble data into a format that can only be understood by authorized persons.", "To provide a technical barrier that blocks unauthorized IP addresses.", "To outline the rules and procedures that users must follow to maintain system security."], correct: "C" },
+        { q: "Which of the following is an example of 'inappropriate behavior' according to a typical AUP?", a: ["Exercising caution when opening email attachments.", "Using a secure password and keeping it confidential.", "Plugging a personal memory stick into a USB slot."], correct: "C" },
+        { q: "Why are users often required to sign a copy of the AUP?", a: ["To ensure that their computer is automatically protected by a firewall.", "To give the organization permission to delete their personal data during a backup.", "To acknowledge they have read the rules and agree to abide by them."], correct: "C" },
+        { q: "Social engineering risks are best mitigated by which organizational tool?", a: ["Full backups", "RAID hardware", "An Acceptable Use Policy (AUP)"], correct: "C" },
+        { q: "What is included in a comprehensive recovery plan besides data restoration?", a: ["The source code used for static heuristic analysis.", "Arrangements for relocating staff and equipment to an alternative site.", "A list of all malware signatures found in the last scan."], correct: "B" },
+        { q: "If an anti-malware's signature database is not refreshed, what is the most likely outcome?", a: ["The firewall will automatically take over the file scanning process.", "All files on the hard drive will be automatically backed up to the cloud.", "The software will become out of date and fail to detect new malware."], correct: "C" },
+        { q: "Which security measure is described as the 'first line of defence' for a networked device?", a: ["RAID", "Incremental backup", "Firewall"], correct: "C" },
+        { q: "In encryption, what is the term for the scrambled, unreadable format of data?", a: ["Heuristic", "Backup", "Ciphertext"], correct: "C" },
+        { q: "True or False: Having a backup and recovery procedure will prevent an organisation's data from being damaged in a natural disaster.", a: ["False", "True"], correct: "A" }
+    ];
+
+    let healthPoints = 4;
+    let currentQuestionIndex = 0;
+
+    function initQuiz() {
+        if(currentQuestionIndex >= quizQuestions.length) {
+            renderCompletionScreen();
+            return;
+        }
+
+        const currentData = quizQuestions[currentQuestionIndex];
+        
+        // Dynamic subtitle category adjustments
+        const subtitle = document.getElementById('quiz-subtitle');
+        if(currentQuestionIndex < 20) {
+            subtitle.innerText = "Category: Environmental Impact Metrics";
+        } else {
+            subtitle.innerText = "Category: Information Security & Data Governance";
+        }
+
+        // Update progress visualizer
+        document.getElementById('question-number').innerText = `QUESTION ${currentQuestionIndex + 1} OF ${quizQuestions.length}`;
+        let progressPercentage = (currentQuestionIndex / quizQuestions.length) * 100;
+        document.getElementById('quiz-progress').style.width = `${progressPercentage}%`;
+
+        // Render question text
+        document.getElementById('question-text').innerText = currentData.q;
+
+        // Render input choice elements
+        const container = document.getElementById('options-container');
+        container.innerHTML = ""; 
+
+        currentData.a.forEach((optionText, index) => {
+            const choiceLetter = String.fromCharCode(65 + index); // Map index 0,1,2 to A,B,C
+            const button = document.createElement('button');
+            button.className = "btn btn-dark text-start option-btn p-3 fs-6 w-100 mb-2 border-secondary";
+            button.innerHTML = `<span class="text-danger fw-bold me-2">${choiceLetter}.</span> ${optionText}`;
+            button.onclick = () => checkAnswer(choiceLetter);
+            container.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedLetter) {
+        const currentData = quizQuestions[currentQuestionIndex];
+
+        if (selectedLetter === currentData.correct) {
+            alert("Correct choice! Progression confirmed.");
+            currentQuestionIndex++;
+            initQuiz();
+        } else {
+            healthPoints--;
+            document.getElementById('life-counter').innerText = healthPoints;
+            
+            if (healthPoints <= 0) {
+                alert("Audit failure! Critical records compromised. Resetting terminal...");
+                location.reload();
+            } else {
+                alert(`Incorrect assessment! The correct answer was ${currentData.correct}. Deducting infrastructure heart.`);
+                currentQuestionIndex++;
+                initQuiz();
+            }
+        }
+    }
+
+    function renderCompletionScreen() {
+        document.getElementById('quiz-progress').style.width = "100%";
+        document.getElementById('quiz-main-body').innerHTML = `
+            <div class="text-center py-5">
+                <i class="fa-solid fa-circle-check text-success fa-5x mb-4"></i>
+                <h3 class="fw-bold text-success">Comprehensive Audit Complete!</h3>
+                <p class="text-muted fs-6 px-3">All Environmental Frameworks and Data Operations conform effectively to compliance structures.</p>
+                <button class="btn btn-outline-danger mt-3 px-4" onclick="location.reload()">Restart Verification Cycle</button>
+            </div>
+        `;
+    }
+
+    // Launch Application
+    window.onload = initQuiz;
+</script>
+</body>
+</html>

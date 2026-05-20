@@ -1,0 +1,515 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Block Blast Quiz - EcoTech</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        body { 
+            background: #121214; 
+            color: #f4f7f6;
+            font-family: 'Lato', sans-serif; 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px;
+        }
+        .game-container { 
+            background: #1a1a24; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            padding: 30px; 
+            text-align: center; 
+            max-width: 700px; 
+            width: 100%; 
+        }
+        /* 8x8 Game Board Layout */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 2px;
+            background-color: #0b0b12;
+            padding: 4px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 20px auto;
+            aspect-ratio: 1 / 1;
+        }
+        .cell {
+            background-color: #1a1b35; 
+            border-radius: 4px;
+            transition: background-color 0.15s ease;
+            cursor: pointer;
+        }
+        .cell.filled { cursor: not-allowed; }
+        .cell.preview { opacity: 0.6; }
+        .cell.invalid-preview { background-color: #dc3545 !important; opacity: 0.5; }
+
+        /* Inventory slots */
+        .inventory-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            min-height: 110px;
+        }
+        .inventory-slot {
+            width: 110px;
+            height: 110px;
+            background: #232336;
+            border: 2px dashed #444460;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .inventory-slot.selected {
+            border-color: #0d6efd;
+            background: #2a2a45;
+        }
+        
+        /* Mini matrix block layouts inside inventory cells */
+        .mini-grid {
+            display: grid;
+            gap: 1px;
+        }
+        .mini-cell {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        /* Color palettes matched to document shapes */
+        .color-white { background-color: #ffffff; box-shadow: inset 0 0 4px #ccc; }
+        .color-magenta { background-color: #ff33cc; box-shadow: inset 0 0 4px #990066; }
+        .color-cyan { background-color: #33ccff; box-shadow: inset 0 0 4px #0088cc; }
+        
+        .score-box {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .option-btn {
+            text-align: left;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="index.html" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-arrow-left"></i> Return Hub</a>
+            <div class="score-box text-warning">Score: <span id="game-score">0</span></div>
+        </div>
+        
+        <h3 class="mb-3"><i class="fa-solid fa-cubes text-primary"></i> Block Blast Quiz</h3>
+        <hr class="bg-secondary">
+        
+        <div id="game-board" class="board"></div>
+
+        <div class="mt-3 text-start px-4"><small class="text-muted">Inventory (Select a block to place):</small></div>
+        <div class="inventory-container">
+            <div class="inventory-slot" id="slot-0" onclick="selectInventoryBlock(0)"></div>
+            <div class="inventory-slot" id="slot-1" onclick="selectInventoryBlock(1)"></div>
+            <div class="inventory-slot" id="slot-2" onclick="selectInventoryBlock(2)"></div>
+        </div>
+
+        <div id="quiz-section" class="card p-4 bg-dark border-secondary text-white shadow-sm mb-4">
+            <p id="block-question" class="fw-bold fs-5 mb-3"></p>
+            <div class="d-flex flex-column" id="quiz-controls"></div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const BOARD_SIZE = 8;
+        let boardState = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+        let inventory = [null, null, null];
+        let selectedSlotIndex = null;
+        let currentQuestion = null;
+
+        // Multi-choice catalog
+        const questionsList = [
+            { q: "Which statement accurately describes the raw materials used in the manufacturing of digital devices?", options: ["Materials like arsenic are used because they are non-toxic and abundant.", "Most materials, such as copper and palladium, are non-renewable.", "Digital devices primarily consist of renewable organic compounds."], a: "B" },
+            { q: "What is a significant environmental byproduct of the manufacturing process for digital technology?", options: ["Increased biodiversity in mining areas.", "Reduction in global CO2 levels.", "Polluted waste water."], a: "C" },
+            { q: "According to the source, approximately what percentage of the 50 million tons of e-waste produced annually is actually recycled?", options: ["20%", "80%", "50%"], a: "A" },
+            { q: "Which toxic substances are specifically mentioned as risks when e-waste is dumped in landfill sites?", options: ["Nitrogen, oxygen, and carbon.", "Lead, mercury, and cobalt.", "Palladium and gold."], a: "B" },
+            { q: "What is the primary goal of the Waste Electrical and Electronic Equipment (WEEE) regulations?", options: ["To set targets for the collection, recycling, and recovery of computing technology.", "To increase the price of new digital devices to discourage buying.", "To mandate that all digital devices use solar power."], a: "A" },
+            { q: "Which of the following is a benefit of responsible recycling mentioned in the text?", options: ["It ensures that plastic cases never decompose.", "It increases the need for new mining operations.", "It enables the recovery of valuable metals."], a: "C" },
+            { q: "How do data centers contribute significantly to energy consumption?", options: ["By requiring high-brightness screens to be left on at all times.", "By using approximately 200 Terawatt hours (TWh) of electricity annually.", "By using renewable energy exclusively for all operations."], a: "B" },
+            { q: "Which 'smarter technology' helps protect the environment by optimizing travel efficiency?", options: ["Embedded batteries.", "Route planners.", "Intelligent light sensors."], a: "B" },
+            { q: "In the total energy lifecycle of digital devices, which stage accounts for approximately 70% of energy use?", options: ["Powering the devices during daily use.", "Storing data in data centers.", "Manufacture and disposal."], a: "C" },
+            { q: "Why do many users choose to upgrade their mobile phones roughly every three years?", options: ["Because the old devices stop working entirely.", "The desire to own the latest high-tech model.", "Because software updates are guaranteed for the life of the device."], a: "B" },
+            { q: "Which tactic do manufacturers use that makes it difficult for users to keep devices for longer?", options: ["Using embedded batteries that are difficult to replace.", "Providing long-term security patches.", "Lowering the price of spare parts."], a: "A" },
+            { q: "What is a characteristic of 'Responsible Ownership' as defined in the source material?", options: ["Increasing internet usage to support data centers.", "Replacing a device as soon as a new version is released.", "Buying a pre-owned device rather than a new one."], a: "C" },
+            { q: "Which of these is a recommended way to reduce the energy consumption of a device during use?", options: ["Switch off Bluetooth, Wi-Fi, and GPS when not in use.", "Increase screen brightness to the maximum setting.", "Keep all dormant applications running in the background."], a: "A" },
+            { q: "Where should energy-hungry data centers be located to reduce their environmental impact?", options: ["In the center of major cities for better signal.", "Near landfill sites to help with e-waste.", "In locations where they can use renewable energy."], a: "C" },
+            { q: "How can intelligent traffic control systems positively impact the environment?", options: ["By increasing the amount of time cars spend idling.", "By encouraging people to drive longer distances.", "By keeping traffic moving and reducing fuel consumption."], a: "C" },
+            { q: "In what way does digital technology assist in environmental monitoring?", options: ["By increasing the amount of paper waste in forests.", "By automating the poaching of endangered animals.", "By ensuring regulations are followed and preventing illegal activities."], a: "C" },
+            { q: "What is the environmental benefit of working from home using the internet?", options: ["It reduces greenhouse gas emissions because there is less traffic.", "It eliminates the need for any digital devices.", "It increases the number of data centers needed."], a: "A" },
+            { q: "Why is 'illegal tipping' of e-waste particularly dangerous in developing countries?", options: ["It creates too many jobs for local workers.", "It leads to an over-recovery of precious metals.", "Toxic substances can get into the land and water, affecting those trying to salvage items."], a: "C" },
+            { q: "When buying a new device, what should a responsible owner look for to minimize environmental impact?", options: ["A device with a high energy-efficiency rating.", "The device with the largest possible screen.", "A device that cannot be opened or repaired."], a: "A" },
+            { q: "What type of classification matches: Unauthorised access with intent to commit further offences?", options: ["Unauthorised access with intent to impair computer operation.", "Unauthorised access to computer material.", "Unauthorised access with intent to commit further offences."], a: "C" },
+            { q: "According to the Privacy and Electronic Communications Regulations 2003, what is required if a website uses cookies?", options: ["The website must display a message and obtain user consent.", "The website must automatically block all third-party cookies.", "The website must register every cookie with the Information Commissioner."], a: "A" },
+            { q: "How is 'Machine Learning' distinguished from 'Artificial Intelligence' in the provided text?", options: ["Machine Learning only refers to robots that interact with the physical world.", "Machine Learning is the broad term for computer systems that mimic human intelligence.", "Machine Learning is a subset of AI that learns from patterns in data without specific rules."], a: "C" },
+            { q: "What is a characteristic of 'Narrow AI'?", options: ["It is designed to perform a single task or a limited range of tasks.", "It is capable of making independent ethical decisions.", "It can transfer knowledge from one type of task to another."], a: "A" },
+            { q: "Which of the following is identified as a reason why 'algorithmic bias' might occur?", options: ["The use of open-source software to build the AI.", "The computer hardware is not powerful enough to process the data.", "The dataset used to train the system is itself biased."], a: "C" },
+            { q: "Why is accountability difficult to determine when an AI system goes wrong?", options: ["The 'black-box' nature of the systems makes it hard to pinpoint the fault.", "AI systems never make errors; they only reflect the user's intent.", "AI systems are legally considered 'people' and are their own masters."], a: "A" },
+            { q: "How long does copyright protection typically last for a work?", options: ["10 years after the work is first registered.", "20 years from the date the work was created.", "70 years after the death of the copyright holder."], a: "C" },
+            { q: "What must an applicant demonstrate to be granted a patent for an invention?", options: ["That they have already sold the product to customers.", "That the invention is different from anything else that exists.", "That they are the sole user of the invention for 70 years."], a: "B" },
+            { q: "Which type of license allows a work to be used, distributed, and copied for non-commercial purposes, provided credit is given?", options: ["Proprietary licence", "Public domain", "Attribution-non-commercial licence"], a: "C" },
+            { q: "What does the registered trademark symbol denote in the context of intellectual property?", options: ["A trademark that has not yet been registered.", "A trademark that has been officially registered.", "An idea that is protected by copyright law."], a: "B" },
+            { q: "Which of the following is a key feature of 'Proprietary software'?", options: ["Support is provided solely by a community of enthusiasts.", "Users have access to the source code to modify it.", "It is owned by an individual or company and is protected by copyright."], a: "C" },
+            { q: "Which drawback is specifically associated with open-source software?", options: ["It is usually very expensive per-user.", "It may not be free of bugs or fully tested.", "Users are not allowed to install it on multiple machines."], a: "B" },
+            { q: "What is an advantage of 'Proprietary software' regarding post-release issues?", options: ["Users can fix the source code themselves if they find a bug.", "A dedicated team will develop a patch speedily to solve problems.", "The community will develop a patch to fix errors."], a: "B" },
+            { q: "What is the primary function of a firewall in a networked environment?", options: ["To automatically back up files to a cloud-based server.", "To scan individual files for known malware signatures.", "To act as a barrier that monitors and controls incoming and outgoing traffic based on rules."], a: "C" },
+            { q: "How does traditional anti-malware software identify potential threats?", options: ["By creating a backup of the system state before a file is opened.", "By preventing users from accessing social media sites during work hours.", "By comparing file contents against a library of known malware signatures."], a: "C" },
+            { q: "Which method of anti-malware analysis involves comparing the source code of a suspicious file to known malware code?", options: ["Static heuristic analysis", "Symmetric encryption", "Full backup analysis"], a: "A" },
+            { q: "In the context of anti-malware, what is the purpose of a 'sandbox' or virtual machine?", options: ["To generate public and private keys for asymmetric encryption.", "To act as a physical barrier against natural disasters like floods or fires.", "To test the actions of a suspicious file in an isolated environment to identify malicious behavior."], a: "C" },
+            { q: "What is the primary goal of encrypting data?", options: ["To protect the confidentiality of the data by making it unreadable to unauthorized users.", "To prevent the data from being accidentally deleted by employees.", "To increase the speed at which data is transmitted across a network."], a: "A" },
+            { q: "In symmetric encryption, how are keys managed?", options: ["The key is automatically changed every time a backup procedure is initiated.", "A public key is used to encrypt data, and a private key is used to decrypt it.", "The same key is used by both the sender and the recipient for encryption and decryption."], a: "C" },
+            { q: "Why is asymmetric encryption generally considered more secure than symmetric encryption for data transmission?", options: ["Because it prevents data from being intercepted by firewalls.", "Because it automatically detects if a file contains malware during the decryption process.", "Because the private key never needs to be shared or transmitted, reducing the risk of it being intercepted."], a: "C" },
+            { q: "What is the difference between a backup and a recovery procedure?", options: ["Backing up involves making a copy of data, while recovery is the process of restoring that data from the copy.", "Backing up prevents data loss, while recovery prevents technical failures.", "Backing up is done by employees, while recovery is done by the Acceptable Use Policy."], a: "A" },
+            { q: "Which backup approach involves copying every file on the system, regardless of whether it has changed?", options: ["Dynamic analysis backup", "Full backup", "RAID replication"], a: "B" },
+            { q: "What is the main advantage of an incremental backup compared to a full backup?", options: ["It is more secure because it uses asymmetric encryption by default.", "It eliminates the need for a recovery plan because the data is always up to date.", "It takes less time and storage space because only changed files are copied."], a: "C" },
+            { q: "How does RAID contribute to the protection of a digital system?", options: ["It replicates hard disk contents to a second disk so that the system remains operational if one disk fails.", "It uses heuristic analysis to stop malware from spreading between networked devices.", "It creates an encrypted tunnel between the internal network and the internet."], a: "A" },
+            { q: "What is the primary purpose of an Acceptable Use Policy (AUP)?", options: ["To scramble data into a format that can only be understood by authorized persons.", "To provide a technical barrier that blocks unauthorized IP addresses.", "To outline the rules and procedures that users must follow to maintain system security."], a: "C" },
+            { q: "Which of the following is an example of 'inappropriate behavior' according to a typical AUP?", options: ["Exercising caution when opening email attachments.", "Using a secure password and keeping it confidential.", "Plugging a personal memory stick into a USB slot."], a: "C" },
+            { q: "Why are users often required to sign a copy of the AUP?", options: ["To ensure that their computer is automatically protected by a firewall.", "To give the organization permission to delete their personal data during a backup.", "To acknowledge they have read the rules and agree to abide by them."], a: "C" },
+            { q: "Social engineering risks are best mitigated by which organizational tool?", options: ["Full backups", "RAID hardware", "An Acceptable Use Policy (AUP)"], a: "C" },
+            { q: "What is included in a comprehensive recovery plan besides data restoration?", options: ["The source code used for static heuristic analysis.", "Arrangements for relocating staff and equipment to an alternative site.", "A list of all malware signatures found in the last scan."], a: "B" },
+            { q: "If an anti-malware's signature database is not refreshed, what is the most likely outcome?", options: ["The firewall will automatically take over the file scanning process.", "All files on the hard drive will be automatically backed up to the cloud.", "The software will become out of date and fail to detect new malware."], a: "C" },
+            { q: "Which security measure is described as the 'first line of defence' for a networked device?", options: ["RAID", "Incremental backup", "Firewall"], a: "C" },
+            { q: "In encryption, what is the term for the scrambled, unreadable format of data?", options: ["Heuristic", "Backup", "Ciphertext"], a: "C" },
+            { q: "True or False: Having a backup and recovery procedure will prevent an organisation's data from being damaged in a natural disaster.", options: ["True", "False"], a: "False" }
+        ];
+
+        // Definitive block templates
+        const BLOCK_TEMPLATES = [
+            { name: "Square 3x3", color: "color-white", matrix: [[1,1,1],[1,1,1],[1,1,1]] },
+            { name: "Square 2x2", color: "color-magenta", matrix: [[1,1],[1,1]] },
+            { name: "Single Dot", color: "color-magenta", matrix: [[1]] },
+            { name: "Rectangle 2x3", color: "color-magenta", matrix: [[1,1,1],[1,1,1]] },
+            { name: "L-Shape 3x2", color: "color-cyan", matrix: [[1,0],[1,0],[1,1]] },
+            { name: "Corner 2x2", color: "color-cyan", matrix: [[1,1],[1,0]] },
+            { name: "T-Shape", color: "color-white", matrix: [[0,1,0],[1,1,1]] },
+            { name: "Line 3", color: "color-magenta", matrix: [[1,1,1]] },
+            { name: "Line 4", color: "color-white", matrix: [[1,1,1,1]] },
+            { name: "Line 5", color: "color-cyan", matrix: [[1,1,1,1,1]] },
+            { name: "Z-Shape Vertical", color: "color-cyan", matrix: [[1,0],[1,1],[0,1]] },
+            { name: "Stairs Step", color: "color-cyan", matrix: [[1,0,0],[1,1,0],[0,1,1]] }
+        ];
+
+        function initGame() {
+            boardState = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+            inventory = [null, null, null];
+            selectedSlotIndex = null;
+            score = 0;
+            document.getElementById('game-score').innerText = score;
+
+            const boardEl = document.getElementById('game-board');
+            boardEl.innerHTML = '';
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    
+                    cell.addEventListener('mouseenter', () => handleCellHover(r, c, true));
+                    cell.addEventListener('mouseleave', () => handleCellHover(r, c, false));
+                    cell.addEventListener('click', () => placeBlockOnGrid(r, c));
+                    
+                    boardEl.appendChild(cell);
+                }
+            }
+            pickRandomQuestion();
+            renderBoard();
+            renderInventory();
+        }
+
+        function rotateMatrix90(matrix) {
+            const r = matrix.length;
+            const c = matrix[0].length;
+            let target = Array(c).fill(null).map(() => Array(r).fill(0));
+            for (let i = 0; i < r; i++) {
+                for (let j = 0; j < c; j++) {
+                    target[j][r - 1 - i] = matrix[i][j];
+                }
+            }
+            return target;
+        }
+
+        function pickRandomQuestion() {
+            const randomIdx = Math.floor(Math.random() * questionsList.length);
+            currentQuestion = questionsList[randomIdx];
+            updateQuizUI();
+        }
+
+        function handleQuizAnswer(userChoice) {
+            if (userChoice === currentQuestion.a) {
+                let emptyIndex = inventory.findIndex(item => item === null);
+                if (emptyIndex !== -1) {
+                    let randomBlock = { ...BLOCK_TEMPLATES[Math.floor(Math.random() * BLOCK_TEMPLATES.length)] };
+                    const rotations = Math.floor(Math.random() * 4);
+                    for(let i = 0; i < rotations; i++) {
+                        randomBlock.matrix = rotateMatrix90(randomBlock.matrix);
+                    }
+                    inventory[emptyIndex] = randomBlock;
+                    renderInventory();
+                    alert("Correct! A new block has been added to your inventory.");
+                    
+                    // Check if the newly added block instantly triggers game over
+                    checkGameOver();
+                } else {
+                    alert("Correct! But your inventory is full. Place a block on the grid to clear space.");
+                }
+                pickRandomQuestion();
+            } else {
+                alert("Incorrect choice! Re-read the source materials and try again.");
+            }
+        }
+
+        function updateQuizUI() {
+            if (currentQuestion) {
+                document.getElementById('block-question').innerText = currentQuestion.q;
+                const controlsContainer = document.getElementById('quiz-controls');
+                controlsContainer.innerHTML = '';
+                
+                const labels = ['A', 'B', 'C'];
+                currentQuestion.options.forEach((option, index) => {
+                    if (index < 3) {
+                        const btn = document.createElement('button');
+                        btn.className = "btn btn-outline-light option-btn py-2 px-3";
+                        btn.innerHTML = `<strong>${labels[index]}:</strong> ${option}`;
+                        btn.onclick = () => handleQuizAnswer(labels[index]);
+                        controlsContainer.appendChild(btn);
+                    }
+                });
+            }
+        }
+
+        function selectInventoryBlock(index) {
+            if (!inventory[index]) return;
+            selectedSlotIndex = (selectedSlotIndex === index) ? null : index;
+            
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`slot-${i}`).classList.remove('selected');
+            }
+            if (selectedSlotIndex !== null) {
+                document.getElementById(`slot-${selectedSlotIndex}`).classList.add('selected');
+            }
+            renderBoard();
+        }
+
+        function renderInventory() {
+            for (let i = 0; i < 3; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.innerHTML = '';
+                const block = inventory[i];
+                
+                if (block) {
+                    const rows = block.matrix.length;
+                    const cols = block.matrix[0].length;
+                    
+                    const miniGrid = document.createElement('div');
+                    miniGrid.className = 'mini-grid';
+                    miniGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                    
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const mCell = document.createElement('div');
+                            mCell.className = 'mini-cell';
+                            if (block.matrix[r][c] === 1) {
+                                mCell.classList.add(block.color);
+                            }
+                            miniGrid.appendChild(mCell);
+                        }
+                    }
+                    slot.appendChild(miniGrid);
+                }
+            }
+        }
+
+        function checkPlacementValid(startRow, startCol, matrix) {
+            for (let r = 0; r < matrix.length; r++) {
+                for (let c = 0; c < matrix[r].length; c++) {
+                    if (matrix[r][c] === 1) {
+                        let targetRow = startRow + r;
+                        let targetCol = startCol + c;
+                        
+                        if (targetRow < 0 || targetRow >= BOARD_SIZE || targetCol < 0 || targetCol >= BOARD_SIZE) {
+                            return false; 
+                        }
+                        if (boardState[targetRow][targetCol] !== null) {
+                            return false; 
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function handleCellHover(row, col, isEntering) {
+            if (selectedSlotIndex === null) return;
+            const block = inventory[selectedSlotIndex];
+            if (!block) return;
+
+            const isValidPlacement = checkPlacementValid(row, col, block.matrix);
+
+            for (let r = 0; r < block.matrix.length; r++) {
+                for (let c = 0; c < block.matrix[r].length; c++) {
+                    if (block.matrix[r][c] === 1) {
+                        let tRow = row + r;
+                        let tCol = col + c;
+                        
+                        if (tRow >= 0 && tRow < BOARD_SIZE && tCol >= 0 && tCol < BOARD_SIZE) {
+                            const targetCell = document.querySelector(`[data-row='${tRow}'][data-col='${tCol}']`);
+                            if (targetCell) {
+                                if (isEntering) {
+                                    if (isValidPlacement) {
+                                        targetCell.classList.add(block.color, 'preview');
+                                    } else {
+                                        targetCell.classList.add('invalid-preview');
+                                    }
+                                } else {
+                                    targetCell.classList.remove(block.color, 'preview', 'invalid-preview');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function placeBlockOnGrid(row, col) {
+            if (selectedSlotIndex === null) return;
+            const block = inventory[selectedSlotIndex];
+            if (!block) return;
+
+            if (!checkPlacementValid(row, col, block.matrix)) {
+                alert("Invalid Placement! Blocks cannot go outside borders or overlap existing blocks.");
+                return;
+            }
+
+            let squareCount = 0;
+            for (let r = 0; r < block.matrix.length; r++) {
+                for (let c = 0; c < block.matrix[r].length; c++) {
+                    if (block.matrix[r][c] === 1) {
+                        boardState[row + r][col + c] = block.color;
+                        squareCount++;
+                    }
+                }
+            }
+
+            score += squareCount;
+            inventory[selectedSlotIndex] = null;
+            selectedSlotIndex = null;
+            
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`slot-${i}`).classList.remove('selected');
+            }
+
+            checkAndClearLines();
+            renderBoard();
+            renderInventory();
+            document.getElementById('game-score').innerText = score;
+
+            // Check if remaining blocks in inventory can still fit somewhere
+            checkGameOver();
+        }
+
+        function checkAndClearLines() {
+            let rowsToClear = [];
+            let colsToClear = [];
+
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                if (boardState[r].every(cell => cell !== null)) {
+                    rowsToClear.push(r);
+                }
+            }
+
+            for (let c = 0; c < BOARD_SIZE; c++) {
+                let colFull = true;
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    if (boardState[r][c] === null) {
+                        colFull = false;
+                        break;
+                    }
+                }
+                if (colFull) colsToClear.push(c);
+            }
+
+            rowsToClear.forEach(r => {
+                for (let c = 0; c < BOARD_SIZE; c++) boardState[r][c] = null;
+            });
+
+            colsToClear.forEach(c => {
+                for (let r = 0; r < BOARD_SIZE; r++) boardState[r][c] = null;
+            });
+
+            if (rowsToClear.length > 0 || colsToClear.length > 0) {
+                score += (rowsToClear.length + colsToClear.length) * 10;
+            }
+        }
+
+        function renderBoard() {
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    const cell = document.querySelector(`[data-row='${r}'][data-col='${c}']`);
+                    if (cell) {
+                        cell.className = 'cell'; 
+                        if (boardState[r][c] !== null) {
+                            cell.classList.add(boardState[r][c], 'filled');
+                        }
+                    }
+                }
+            }
+        }
+
+        function checkGameOver() {
+            let hasBlocks = false;
+            let canPlaceAny = false;
+
+            for (let i = 0; i < inventory.length; i++) {
+                const block = inventory[i];
+                if (block !== null) {
+                    hasBlocks = true;
+                    // Test if this specific block can fit ANYWHERE on the board
+                    for (let r = 0; r < BOARD_SIZE; r++) {
+                        for (let c = 0; c < BOARD_SIZE; c++) {
+                            if (checkPlacementValid(r, c, block.matrix)) {
+                                canPlaceAny = true;
+                                break;
+                            }
+                        }
+                        if (canPlaceAny) break;
+                    }
+                }
+                if (canPlaceAny) break;
+            }
+
+            // Lose condition: Player has items in inventory, but absolutely none can be placed.
+            if (hasBlocks && !canPlaceAny) {
+                setTimeout(() => {
+                    alert(`Game Over! No valid spaces left for your inventory blocks. Your final score is ${score}.`);
+                    initGame();
+                }, 200);
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environmental + Political Problems of Computing</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        section { min-height: 60vh; border-bottom: 1px solid #eee; }
+        .game-card { background: #f8f9fa; border: 2px solid #ddd; border-radius: 15px; transition: 0.3s; }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .placeholder-img { background: #e9ecef; border: 2px dashed #ccc; display: flex; align-items: center; justify-content: center; height: 200px; color: #6c757d; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg shadow-sm sticky-top bg-white" id="navbar">
+        <div class="container">
+          <a class="navbar-brand" href="index.html" id="logo"><span>Eco</span>Tech</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+            <span><i class="fa-solid fa-bars"></i></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="navbar-nav me-auto">
+              <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="issuesDropdown" role="button" data-bs-toggle="dropdown">Issues</a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#impacts">E-Waste & Extraction</a></li>
+                  <li><a class="dropdown-item" href="#data-legislation">Data & Legislation</a></li>
+                  <li><a class="dropdown-item" href="#ai-tech">AI & Environment</a></li>
+                  <li><a class="dropdown-item" href="#intellectual-property">Intellectual Property</a></li>
+                </ul>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="securityDropdown" role="button" data-bs-toggle="dropdown">Security</a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#threats">Digital Threats</a></li>
+                  <li><a class="dropdown-item" href="#protection">Protecting Systems</a></li>
+                </ul>
+              </li>
+              <li class="nav-item"><a class="nav-link" href="#podcasts">Podcasts</a></li>
+              <li class="nav-item"><a class="nav-link" href="#videos">Videos</a></li>
+              <li class="nav-item"><a class="nav-link" href="#games">Games</a></li>
+            </ul>
+            <form class="d-flex">
+              <input class="form-control me-2" type="text" id="searchInput" placeholder="Search (e.g. AI, Law, Security)...">
+              <button class="btn btn-primary" type="button" onclick="executeSearch()">Search</button>
+            </form>
+          </div>
+        </div>
+    </nav>
+
+    <div class="home">
+        <div class="content">
+            <h5>The Hidden Cost of Technology</h5>
+            <h1>Problem: <span class="changecontent"></span></h1>
+            <p>Our digital footprint goes far beyond the screen.</p>
+            <a href="#impacts" class="btn-more">Take Action</a>
+        </div>
+    </div>
+
+    <section class="container mt-5 pt-5" id="impacts">
+        <h2 class="text-center mb-4">Environmental Impacts</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="p-4 border rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3><i class="fa-solid fa-recycle text-success"></i> E-Waste</h3>
+                        <p>Around 50 million tons of electronic waste (e-waste) are produced each year, yet only about 20% is properly recycled. Illegal dumping in landfill sites allows toxic chemicals like lead, mercury, and cobalt to leak into soil and water, causing serious environmental pollution. Millions of tonnes of e-waste are also exported to developing countries, where people often risk severe health problems while attempting to recover valuable parts from discarded devices.</p>
+                        <p>The short replacement cycle of modern technology greatly increases the e-waste problem. For example, mobile phones are often replaced every three years, leading to huge numbers of redundant devices being thrown away. Improving recycling systems and encouraging people to keep devices for longer could help reduce the growing environmental damage caused by e-waste.</p>
+                    </div>
+                    <img src="mapping-out-ewaste.jpg" alt="Mapping out E-waste Chart" class="img-fluid rounded border shadow-sm mt-3">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 border rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3><i class="fa-solid fa-earth-africa text-warning"></i> Resource Extraction</h3>
+                        <p>Large quantities of raw materials are needed to produce computers and digital devices, including non-renewable metals such as copper and palladium. Mining these materials damages landscapes, destroys wildlife habitats, and creates large amounts of waste. Some substances used in production, such as arsenic, are highly toxic and can harm both people and the environment. In addition, much of the energy used during manufacturing comes from fossil fuels, which contributes to global warming and climate change. The production process also creates polluted wastewater as a harmful by-product.</p>
+                        <p>Smarter technologies and more responsible recycling methods can help reduce these environmental impacts by lowering the demand for new mining and raw materials. Governments have also introduced laws such as WEEE regulations, which require manufacturers to run recycling programs that recover valuable materials and safely dispose of dangerous substances.</p>
+                    </div>
+                    <img src="-open-pit-mine-.jpg" alt="Open-pit Mine Aerial View" class="img-fluid rounded border shadow-sm mt-3">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="data-legislation">
+        <h2 class="text-center mb-4"><i class="fa-solid fa-gavel"></i> Personal Data & Legislation</h2>
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <p><strong>GDPR and Data Privacy:</strong>Personal data comprises information relating to a known individual, such as names, biometric data, or shopping history, which contributes to a digital footprint left through everyday internet usage
+. While the collection of this data enables benefits like personalisation and convenience, it also presents significant risks including privacy loss, security breaches, and potential discrimination through data analysis
+. To regulate these issues, the Data Protection Act 2018 (DPA) establishes strict principles for organisations, requiring that data processing be lawful, limited to specific purposes, and kept secure, while granting individuals rights to access, correct, or erase their information
+. Additionally, the Computer Misuse Act 1990 criminalises unauthorised access to computer material, and the use of cookies is governed by regulations requiring user consent
+.</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><i class="fa-solid fa-circle-check text-success me-2"></i> Right to be Forgotten</li>
+                    <li class="list-group-item"><i class="fa-solid fa-circle-check text-success me-2"></i> Data Encryption Standards</li>
+                    <li class="list-group-item"><i class="fa-solid fa-circle-check text-success me-2"></i> Consent and Cookies Transparency</li>
+                </ul>
+            </div>
+            <div class="col-md-5">
+                <img src="data-privacy-laws.png" alt="Infographic: Data Privacy Laws Worldwide" class="img-fluid rounded border shadow-sm mt-3">
+
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="ai-tech">
+        <h2 class="text-center mb-4"><i class="fa-solid fa-robot"></i> The Impact of AI</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <img src="AIenergyuse.jpg" alt="Visual: AI Energy Consumption Chart" class="img-fluid rounded border shadow-sm mt-3">
+            </div>
+            <div class="col-md-6">
+                <p><strong>Artificial intelligence (AI)</strong> refers to computer systems capable of performing human-like tasks, such as decision-making and pattern recognition, often through machine learning algorithms that learn from real-time data
+. Most current applications are considered narrow AI, designed for specific tasks like facial recognition, content recommendations, or self-driving cars
+. However, the use of AI raises critical ethical concerns regarding algorithmic bias, where systems may make prejudiced decisions due to biased training data or developer preconceptions
+. Furthermore, the "black-box" nature of these systems makes it difficult to assign responsibility and accountability among creators, data suppliers, and users when an AI system malfunctions or produces unpredictable results
+</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="intellectual-property">
+        <h2 class="text-center mb-4"><i class="fa-solid fa-copyright"></i>Intellectual Property</h2>
+        <div class="row">
+            <div class="col-md-8 offset-md-2 text-center">
+                <p>Intellectual property (IP), encompassing unique human creations like inventions and computer programs, is protected by the Copyright Designs and Patent Act 1988 through several distinct legal frameworks
+. Copyright offers automatic protection for the expression of ideas, such as software and music, for 70 years after the creator's death, while patents must be applied for to protect new inventions for 20 years, and trademarks safeguard brand identities like logos
+. These protections are often managed through licensing, which determines how third parties can use a work, ranging from restrictive proprietary licenses to flexible Creative Commons or public domain options
+. Specifically in software development, users choose between open-source software, where the source code is public and modifiable, and proprietary software, which is closed-source, owned by an entity, and legally protects the code from being viewed or modified by others
+.</p>
+                <img src="COPYpattrad.jpg" alt="Diagram: Copyright vs Creative Commons" class="img-fluid rounded border shadow-sm mt-3">
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="threats">
+        <h2 class="text-center mb-4 text-danger"><i class="fa-solid fa-biohazard"></i> Threats to Digital Systems</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-danger h-100">
+                    <h4>Malware</h4>
+                    <p>Malware is malicious software designed to damage systems, steal information, or give hackers unauthorized access to devices. There are several types of malware used in cyberattacks. Viruses insert themselves into programs and replicate when the infected program is run, while worms spread independently across networks without needing a host program. Trojans disguise themselves as legitimate software to trick users into installing them, often providing hackers with backdoor access to a system. Ransomware is another dangerous form of malware that encrypts files on a hard drive and demands payment for the decryption key. Keyloggers secretly record keystrokes to steal sensitive information such as passwords and credit card numbers. In addition, botnets are networks of infected “zombie” devices, often Internet of Things (IoT) devices, that hackers control to launch large-scale attacks such as Distributed Denial of Service (DDoS) attacks.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-danger h-100">
+                    <h4>Social Engineering</h4>
+                    <p>Social engineering attacks target human behavior instead of technical weaknesses. These methods trick people into revealing confidential information or installing malware. Phishing is a common technique where fraudulent emails direct victims to fake websites that steal login credentials. Pretexting, also known as blagging, involves inventing an emergency or pretending to be from a trusted organization to pressure victims into sharing sensitive data. Baiting occurs when hackers offer free downloads or leave infected USB sticks for people to find and plug into their computers. Quid pro quo attacks offer fake services, such as software upgrades or technical support, in exchange for login details. Shoulder-surfing is another method where attackers directly observe someone entering their PIN, password, or other confidential information either in person or through cameras.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-danger h-100">
+                    <h4>Technical vulnerabilities</h4>
+                    <p>Technical vulnerabilities are weaknesses in hardware, software, or system configurations that hackers can exploit. One common issue is unpatched software, where known security flaws have not been fixed through updates or patches. Zero-day vulnerabilities are especially dangerous because they are newly discovered flaws with no available patch yet. Out-of-date anti-malware software can also leave systems exposed because the software may not recognize newer threats if its malware signature library is not updated. Open ports on networks can become attack targets when hackers use port-scanning tools to identify vulnerable services connected to the internet. Another major weakness is the use of default administrator passwords on devices such as routers, as these factory-set passwords are often publicly available online and easily exploited by attackers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="protection">
+        <h2 class="text-center mb-4 text-success"><i class="fa-solid fa-shield-halved"></i> Protecting Digital Systems</h2>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p>Protecting digital systems involves a combination of technical measures and organizational policies designed to safeguard data from threats like cyberattacks, technical failures, and human error
+. Technical defenses include firewalls, which monitor network traffic; anti-malware software, which uses signature-based or heuristic analysis to detect threats; and encryption, which ensures data confidentiality by scrambling it into an unreadable format that requires a specific key to decrypt
+. To ensure data can be recovered if the worst happens, organizations implement backup and recovery procedures, such as full or incremental backups and RAID technology for real-time data replication
+. Furthermore, Acceptable Use Policies (AUPs) are used to mitigate risks like social engineering by establishing clear rules for employee behavior, such as using secure passwords and avoiding unauthorized software installations
+.</p>
+            </div>
+            <div class="col-md-6">
+                <img src="MFA Authentication Process.jpeg" alt="Image: MFA Authentication Process" class="img-fluid rounded border shadow-sm mt-3">
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="podcasts">
+        <h2 class="text-center mb-4">EcoTech Podcast Menu</h2>
+        <div class="list-group shadow">
+            <a href="Why_Upgrading_Your_Phone_Hurts_The_Planet.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 1: Why Upgrading Your Phone Hurts The Planet</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+            <a href="The_hidden_toxic_lifecycle_of_smartphones.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 2: The Hidden Toxic Lifecycle of Smartphones</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+            <a href="Why_AI_breaks_data_protection_laws.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 3: Why AI Breaks Data Protection Laws</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+            <a href="The_battle_between_patents_and_open_source.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 4: The Battle Between Patents and Open Source</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+            <a href="The_Mechanics_of_Defense_in_Depth.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 5: The Mechanics of Defense in Depth</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+            <a href="How_hackers_exploit_software_and_human_nature.m4a" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-circle-play me-2 text-warning"></i> Episode 6: How Hackers Exploit Software and Human Nature</span>
+                <span class="badge bg-primary rounded-pill">Listen (M4A)</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="videos">
+        <h2 class="text-center mb-4">YouTube Explainers</h2>
+        <div class="row">
+            <div class="ratio ratio-16x9">
+                <video controls poster="thumbnail-placeholder.jpg">
+                    <source src="The_Digital_Lifecycle.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mt-5 pt-5" id="games">
+        <h2 class="text-center mb-5">Eco-Gaming Hub</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="game-card p-4 text-center h-100">
+                    <i class="fa-solid fa-cubes fa-3x mb-3 text-primary"></i>
+                    <h3>Block Blast Quiz</h3>
+                    <p>Clear blocks by answering tech ethics questions correctly on a standalone matching puzzle board!</p>
+                    <a href="Blockblast.html" class="btn btn-primary">Launch Game</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="game-card p-4 text-center h-100">
+                    <i class="fa-solid fa-shield-halved fa-3x mb-3 text-success"></i>
+                    <h3>Hardware Defense</h3>
+                    <p>Answer environmental tech questions to earn gold, buy recycling towers, and blast toxic e-waste!</p>
+                    <a href="Tower Defence.html" class="btn btn-success">Start Defense</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="game-card p-4 text-center bg-dark text-white h-100">
+                    <i class="fa-solid fa-house-medical-flag fa-3x mb-3 text-danger"></i>
+                    <h3>Resident Audit Quiz</h3>
+                    <p>Protect sensitive user information. Review operational records in a dedicated testing matrix.</p>
+                    <a href="Quiz.html" class="btn btn-danger">Enter Quiz Matrix</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="footer" class="mt-5 py-4 bg-dark text-white text-center">
+      <h1><span>Eco</span>Tech Insights</h1>
+      <p>Follow @Environmental-Official to support sustainable tech!</p>
+      <div class="social-links mb-3">
+        <i class="fa-brands fa-twitter mx-2"></i>
+        <i class="fa-brands fa-facebook mx-2"></i>
+        <i class="fa-brands fa-instagram mx-2"></i>
+      </div>
+      <div class="copyright">
+        <p>&copy; Copyright 2026 by Banana. All Rights Reserved.</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Search Mechanism
+        function executeSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const searchMap = {
+                "impact": "#impacts", "waste": "#impacts", "extraction": "#impacts",
+                "data": "#data-legislation", "law": "#data-legislation", "gdpr": "#data-legislation", "legislation": "#data-legislation",
+                "ai": "#ai-tech", "intelligence": "#ai-tech", "robot": "#ai-tech",
+                "property": "#intellectual-property", "copyright": "#intellectual-property", "patent": "#intellectual-property",
+                "threat": "#threats", "malware": "#threats", "virus": "#threats", "hack": "#threats",
+                "protect": "#protection", "security": "#protection", "mfa": "#protection", "shield": "#protection",
+                "podcast": "#podcasts", "audio": "#podcasts", "listen": "#podcasts",
+                "video": "#videos", "youtube": "#videos", "watch": "#videos",
+                "game": "#games", "block": "#games", "play": "#games"
+            };
+
+            for (let key in searchMap) {
+                if (query.includes(key)) {
+                    window.location.href = searchMap[key];
+                    return;
+                }
+            }
+            alert("No results found. Try searching for 'AI', 'Law', 'Podcast', or 'Security'.");
+        }
+    </script>
+</body>
+</html>
